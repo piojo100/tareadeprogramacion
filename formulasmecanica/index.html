@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fórmulas de mecánica clásica</title>
+<style>
+:root{--bg:#f3f1ec;--card:#fffdf8;--ink:#1d2327;--mut:#5d676d;--line:#cfcabd;--acc:#1f5f8b;--ok:#2e7d4f;--bad:#b3402f;--chalk:#17262e;--chalkink:#eef3ee}
+@media(prefers-color-scheme:dark){:root{--bg:#13181b;--card:#1b2227;--ink:#e8ece9;--mut:#98a4aa;--line:#34404a;--acc:#6db3e0;--ok:#5fbf86;--bad:#e17a68;--chalk:#0c1418;--chalkink:#eef3ee}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,"Times New Roman",serif;min-height:100vh}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 60px}
+h1{font-size:1.5rem;margin:6px 0 2px}
+.sub{color:var(--mut);margin:0 0 16px;font-size:.95rem}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+button,select,input{font:inherit;color:inherit}
+nav button{padding:8px 14px;border:1px solid var(--line);background:var(--card);border-radius:6px;cursor:pointer}
+nav button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px;color:var(--mut);font-size:.9rem}
+select,input[type=search]{padding:7px 10px;border:1px solid var(--line);background:var(--card);border-radius:6px}
+.prog{display:flex;height:8px;border-radius:4px;overflow:hidden;background:var(--line);flex:1;min-width:120px}
+.prog i{display:block;height:100%}
+.board{background:var(--chalk);color:var(--chalkink);border-radius:10px;padding:28px 22px;min-height:230px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;border:6px solid #8a6a43;user-select:none}
+.cat{font-size:.85rem;opacity:.7;margin-bottom:8px}
+.name{font-size:1.5rem;font-weight:bold}
+.hint{opacity:.65;margin-top:16px;font-size:.9rem}
+.formula{font:1.9rem/1.4 "Cambria Math","STIX Two Math",Georgia,serif;margin-top:14px;font-style:italic;word-break:break-word}
+.vars{margin-top:10px;font-size:.95rem;opacity:.85;max-width:560px}
+.row{display:flex;gap:10px;margin-top:14px}
+.row button{flex:1;padding:13px;border-radius:8px;border:0;color:#fff;font-weight:bold;cursor:pointer;font-size:1rem}
+.no{background:var(--bad)}.yes{background:var(--ok)}
+.opts{display:grid;gap:8px;margin-top:14px}
+.opt{padding:14px;border:2px solid var(--line);background:var(--card);border-radius:8px;text-align:center;cursor:pointer;font:1.25rem "Cambria Math","STIX Two Math",Georgia,serif;font-style:italic}
+.opt:hover{border-color:var(--acc)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 20%,var(--card))}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 20%,var(--card))}
+.next{margin-top:12px;padding:12px 20px;border:0;background:var(--acc);color:#fff;border-radius:8px;cursor:pointer;font-weight:bold}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td:nth-child(2){font:1.1rem "Cambria Math","STIX Two Math",Georgia,serif;font-style:italic}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--line)}
+.tbl{overflow-x:auto}
+.stat{margin-top:16px;font-size:.9rem;color:var(--mut)}
+.stat button{background:none;border:1px solid var(--line);border-radius:6px;padding:5px 10px;cursor:pointer;color:var(--mut)}
+@media(max-width:480px){.formula{font-size:1.5rem}.name{font-size:1.25rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Fórmulas de mecánica clásica</h1>
+<p class="sub">Tarjetas con repetición espaciada y quiz. Funciona sin internet y guarda tu avance en este navegador.</p>
+<nav id="nav">
+<button data-m="cards" aria-pressed="true">Tarjetas</button>
+<button data-m="quiz" aria-pressed="false">Quiz</button>
+<button data-m="list" aria-pressed="false">Formulario</button>
+</nav>
+<div class="bar">
+<label>Tema <select id="cat"></select></label>
+<div class="prog" id="prog" title="Dominadas / en aprendizaje / nuevas"></div>
+<span id="pct"></span>
+</div>
+<main id="main"></main>
+<div class="stat"><button id="reset">Reiniciar avance</button></div>
+</div>
+<script>
+var D=[
+["Cinemática","Velocidad media","v̄ = Δx / Δt","Δx: desplazamiento, Δt: intervalo de tiempo"],
+["Cinemática","Aceleración media","ā = Δv / Δt","Cambio de velocidad entre intervalo de tiempo"],
+["Cinemática","Velocidad en MRUA","v = v₀ + at","Aceleración constante"],
+["Cinemática","Posición en MRUA","x = x₀ + v₀t + ½at²","Aceleración constante"],
+["Cinemática","Velocidad sin tiempo","v² = v₀² + 2aΔx","Útil cuando no se conoce t"],
+["Cinemática","Alcance del proyectil","R = v₀² sen 2θ / g","Mismo nivel de lanzamiento y llegada"],
+["Cinemática","Aceleración centrípeta","a = v² / r","Apunta al centro de la trayectoria circular"],
+["Dinámica","Segunda ley de Newton","ΣF = ma","Suma vectorial de fuerzas = masa por aceleración"],
+["Dinámica","Peso","W = mg","g ≈ 9.8 m/s²"],
+["Dinámica","Fricción","f = μN","μ: coeficiente de fricción, N: fuerza normal"],
+["Dinámica","Ley de Hooke","F = −kx","k: constante del resorte, x: elongación"],
+["Dinámica","Fuerza centrípeta","F = mv² / r","Fuerza neta hacia el centro"],
+["Trabajo y energía","Trabajo de una fuerza constante","W = Fd cos θ","θ: ángulo entre fuerza y desplazamiento"],
+["Trabajo y energía","Energía cinética","K = ½mv²",""],
+["Trabajo y energía","Teorema trabajo-energía","W neto = ΔK","El trabajo neto cambia la energía cinética"],
+["Trabajo y energía","Energía potencial gravitatoria","U = mgh","h: altura sobre el nivel de referencia"],
+["Trabajo y energía","Energía potencial elástica","U = ½kx²",""],
+["Trabajo y energía","Conservación de la energía mecánica","K₁ + U₁ = K₂ + U₂","Sin fuerzas no conservativas"],
+["Trabajo y energía","Potencia","P = dW/dt = F · v","Rapidez con que se realiza trabajo"],
+["Momento y choques","Momento lineal","p = mv",""],
+["Momento y choques","Impulso","J = ∫F dt = Δp","Teorema impulso-momento"],
+["Momento y choques","Centro de masa","x_cm = Σ mᵢxᵢ / M","M: masa total del sistema"],
+["Momento y choques","Choque perfectamente inelástico","v′ = (m₁v₁ + m₂v₂) / (m₁ + m₂)","Los cuerpos quedan unidos"],
+["Momento y choques","Choque elástico 1D (v₁′)","v₁′ = [(m₁ − m₂)v₁ + 2m₂v₂] / (m₁ + m₂)","Se conservan p y K"],
+["Momento y choques","Coeficiente de restitución","e = −(v₁′ − v₂′) / (v₁ − v₂)","e = 1 elástico, e = 0 perfectamente inelástico"],
+["Rotación","Velocidad angular","ω = dθ/dt",""],
+["Rotación","Velocidad tangencial","v = ωr",""],
+["Rotación","Velocidad angular en MCUA","ω = ω₀ + αt","α constante"],
+["Rotación","Posición angular en MCUA","θ = θ₀ + ω₀t + ½αt²","α constante"],
+["Rotación","Momento de inercia","I = Σ mᵢrᵢ²","Inercia rotacional respecto a un eje"],
+["Rotación","Torca","τ = rF sen φ","φ: ángulo entre r y F"],
+["Rotación","Segunda ley rotacional","Στ = Iα",""],
+["Rotación","Energía cinética de rotación","K = ½Iω²",""],
+["Rotación","Teorema de ejes paralelos","I = I_cm + Mh²","h: distancia entre ejes paralelos"],
+["Rotación","Momento angular","L = Iω","También L = r × p"],
+["Rotación","Energía cinética de rodadura","K = ½Mv_cm² + ½I_cm ω²","Traslación + rotación"],
+["Rotación","Conservación del momento angular","L_i = L_f","Sin torca externa neta"],
+["Gravitación","Ley de gravitación universal","F = G m₁m₂ / r²","G = 6.67×10⁻¹¹ N·m²/kg²"],
+["Gravitación","Energía potencial gravitacional","U = −G m₁m₂ / r","Cero en el infinito"],
+["Gravitación","Tercera ley de Kepler","T² = 4π²r³ / (GM)","Órbita circular"],
+["Oscilaciones","Frecuencia angular masa-resorte","ω = √(k/m)",""],
+["Oscilaciones","Periodo masa-resorte","T = 2π √(m/k)",""],
+["Oscilaciones","Periodo del péndulo simple","T = 2π √(L/g)","Ángulos pequeños"],
+["Oscilaciones","Posición en MAS","x = A cos(ωt + φ)","A: amplitud, φ: fase inicial"]
+];
+D.forEach(function(d,i){d.id=i});
+var mode="cards",cat="Todos",S={},cur=null,shown=false,answered=false;
+try{S=JSON.parse(localStorage.getItem("mecf")||"{}")}catch(e){}
+function save(){try{localStorage.setItem("mecf",JSON.stringify(S))}catch(e){}}
+function box(d){return S[d.id]||0}
+function pool(){return D.filter(function(d){return cat==="Todos"||d[0]===cat})}
+function pick(){
+ var p=pool(),w=p.map(function(d){return [0,6,3,1][box(d)]}),t=w.reduce(function(a,b){return a+b},0),r=Math.random()*t,i=0;
+ if(p.length>1&&cur){var q=p.filter(function(d){return d!==cur});p=q;w=q.map(function(d){return [0,6,3,1][box(d)]});t=w.reduce(function(a,b){return a+b},0);r=Math.random()*t}
+ for(;i<p.length;i++){r-=w[i];if(r<=0)break}
+ return p[Math.min(i,p.length-1)];
+}
+function el(h){var d=document.createElement("div");d.innerHTML=h;return d.firstChild}
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function progress(){
+ var p=pool(),n=[0,0,0,0];p.forEach(function(d){n[box(d)>=3?3:box(d)]++});
+ var tot=p.length||1,h="";
+ h+='<i style="width:'+n[3]/tot*100+'%;background:var(--ok)"></i>';
+ h+='<i style="width:'+(n[1]+n[2])/tot*100+'%;background:var(--acc)"></i>';
+ document.getElementById("prog").innerHTML=h;
+ document.getElementById("pct").textContent=n[3]+" de "+p.length+" dominadas";
+}
+function render(){
+ progress();
+ var m=document.getElementById("main");m.innerHTML="";
+ if(mode==="cards")cards(m);else if(mode==="quiz")quiz(m);else list(m);
+}
+function cards(m){
+ if(!cur||(cat!=="Todos"&&cur[0]!==cat))cur=pick();
+ var b=el('<div class="board" tabindex="0" role="button" aria-label="Mostrar u ocultar la fórmula"></div>');
+ var h='<div class="cat">'+cur[0]+'</div><div class="name">'+esc(cur[1])+'</div>';
+ if(shown){h+='<div class="formula">'+esc(cur[2])+'</div>';if(cur[3])h+='<div class="vars">'+esc(cur[3])+'</div>'}
+ else h+='<div class="hint">Intenta recordar la fórmula y toca para verla</div>';
+ b.innerHTML=h;
+ function flip(){shown=!shown;render()}
+ b.onclick=flip;b.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();flip()}};
+ m.appendChild(b);
+ if(shown){
+  var r=el('<div class="row"><button class="no">No la sabía</button><button class="yes">La sabía</button></div>');
+  r.children[0].onclick=function(){S[cur.id]=1;next()};
+  r.children[1].onclick=function(){S[cur.id]=Math.min(3,box(cur)+1);next()};
+  m.appendChild(r);
+ }
+ m.appendChild(el('<p class="stat">Las que falles aparecen más seguido. Con 3 aciertos seguidos se marcan como dominadas.</p>'));
+}
+function next(){save();cur=pick();shown=false;render()}
+function quiz(m){
+ if(!cur||(cat!=="Todos"&&cur[0]!==cat)){cur=pick();answered=false}
+ var same=D.filter(function(d){return d[0]===cur[0]&&d!==cur}),oth=D.filter(function(d){return d[0]!==cur[0]});
+ if(!cur.opts){
+  var sh=function(a){return a.slice().sort(function(){return Math.random()-.5})};
+  var ds=sh(same).slice(0,3);if(ds.length<3)ds=ds.concat(sh(oth).slice(0,3-ds.length));
+  cur.opts=sh(ds.concat([cur]));
+ }
+ var b=el('<div class="board" style="cursor:default"><div class="cat">'+cur[0]+'</div><div class="name">'+esc(cur[1])+'</div><div class="hint">¿Cuál es la fórmula correcta?</div></div>');
+ m.appendChild(b);
+ var o=el('<div class="opts"></div>');
+ cur.opts.forEach(function(d){
+  var x=el('<button class="opt"></button>');x.textContent=d[2];
+  if(answered){x.disabled=true;if(d===cur)x.className="opt ok"}
+  x.onclick=function(){
+   if(answered)return;answered=true;
+   if(d===cur){S[cur.id]=Math.min(3,box(cur)+1)}else{S[cur.id]=1;x.className="opt bad"}
+   save();
+   var all=o.children;for(var i=0;i<all.length;i++){if(cur.opts[i]===cur)all[i].className="opt ok";all[i].disabled=true}
+   progress();
+   var v=el('<div class="stat">'+(d===cur?"Correcto.":"Incorrecto. ")+esc(cur[3])+'</div>');
+   m.appendChild(v);
+   var n=el('<button class="next">Siguiente</button>');
+   n.onclick=function(){delete cur.opts;cur=pick();answered=false;render()};
+   m.appendChild(n);n.focus();
+  };
+  o.appendChild(x);
+ });
+ m.appendChild(o);
+}
+function list(m){
+ var s=el('<input type="search" placeholder="Buscar fórmula o nombre" aria-label="Buscar">');
+ var t=el('<div class="tbl"></div>');
+ function draw(){
+  var q=s.value.toLowerCase(),h="<table>";
+  pool().filter(function(d){return (d[1]+d[2]).toLowerCase().indexOf(q)>-1}).forEach(function(d){
+   var c=["var(--line)","var(--bad)","var(--acc)","var(--ok)"][box(d)];
+   h+='<tr><td><span class="dot" style="background:'+c+'"></span>'+esc(d[1])+'</td><td>'+esc(d[2])+'</td></tr>';
+  });
+  t.innerHTML=h+"</table>";
+ }
+ s.oninput=draw;m.appendChild(s);m.appendChild(t);draw();
+}
+var cs=document.getElementById("cat");
+["Todos"].concat(D.map(function(d){return d[0]}).filter(function(v,i,a){return a.indexOf(v)===i})).forEach(function(c){
+ var o=document.createElement("option");o.value=o.textContent=c;cs.appendChild(o);
+});
+cs.onchange=function(){cat=cs.value;cur=null;shown=false;answered=false;render()};
+var nb=document.querySelectorAll("#nav button");
+nb.forEach(function(b){b.onclick=function(){
+ mode=b.dataset.m;nb.forEach(function(x){x.setAttribute("aria-pressed",x===b)});
+ if(cur)delete cur.opts;shown=false;answered=false;render();
+}});
+document.getElementById("reset").onclick=function(){
+ if(this.dataset.s!=="1"){this.dataset.s="1";this.textContent="Toca otra vez para confirmar";return}
+ S={};save();this.dataset.s="";this.textContent="Reiniciar avance";cur=null;render();
+};
+render();
+</script>
+</body>
+</html>
